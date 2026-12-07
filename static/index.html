@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KillExcel — Automated Equity Research &amp; Valuation</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <!-- 3D Perspective Financial Terrain Canvas & Ambient Depth -->
+  <canvas id="bgCanvas"></canvas>
+  <div class="ambient-orbs" aria-hidden="true">
+    <div class="orb orb-1" id="orb1"></div>
+    <div class="orb orb-2" id="orb2"></div>
+    <div class="orb orb-3" id="orb3"></div>
+  </div>
+  <div class="grid-vignette" aria-hidden="true"></div>
+  <div class="scroll-progress" id="scrollProgress"></div>
+
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark">KX</div>
+      <div>
+        <div class="brand-title">KillExcel</div>
+        <div class="brand-sub">11-Tab Live-Formula Financial Model &amp; 4-Page Boardroom Report</div>
+      </div>
+    </div>
+    <div class="topbar-badge">
+      <span class="live-dot"></span>
+      <span>NSE • BSE • US / Global Live Feeds</span>
+    </div>
+  </header>
+
+  <!-- Floating Scroll-Triggered Sticky Mini-Verdict Dock -->
+  <div id="stickyVerdictBar" class="sticky-dock" aria-hidden="true">
+    <div class="dock-inner">
+      <div class="dock-left">
+        <span class="dock-ticker" id="dockTicker">—</span>
+        <span class="dock-price tnum" id="dockPrice">—</span>
+        <span class="dock-badge" id="dockBadge">—</span>
+      </div>
+      <div class="dock-actions">
+        <button id="dockExcelBtn" class="dock-btn dock-excel" type="button">Download .xlsx</button>
+        <button id="dockPdfBtn" class="dock-btn dock-pdf" type="button">Download .pdf</button>
+      </div>
+    </div>
+  </div>
+
+  <main class="container">
+    <!-- Smart Search + Quick Options -->
+    <section class="search-panel glass-card reveal-3d in-view">
+      <div class="search-row">
+        <div class="search-box-wrap">
+          <label class="field-label" for="companyInput">Company Name or Ticker</label>
+          <div class="search-input-group">
+            <input
+              id="companyInput"
+              class="search-input"
+              type="text"
+              placeholder="Search Tata Motors, KPIT, NVDA, TCS.NS, AAPL..."
+              autocomplete="off"
+            />
+            <button id="analyzeBtn" class="btn-analyze" type="button">Run Valuation</button>
+          </div>
+          <div id="autocompleteList" class="autocomplete-list" role="listbox"></div>
+        </div>
+
+        <div class="option-group">
+          <span class="field-label">Forecast Period</span>
+          <div class="seg-control" id="forecastControl">
+            <button class="seg-btn active" data-val="5" type="button">5 Years</button>
+            <button class="seg-btn" data-val="10" type="button">10 Years</button>
+          </div>
+        </div>
+
+        <div class="option-group">
+          <span class="field-label">Reporting Basis</span>
+          <div class="seg-control" id="basisControl">
+            <button class="seg-btn active" data-val="Consolidated" type="button">Consolidated</button>
+            <button class="seg-btn" data-val="Standalone" type="button">Standalone</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="quick-picks">
+        <span class="quick-label">Quick Picks:</span>
+        <button class="chip" data-ticker="TCS.NS" type="button">TCS (TCS.NS)</button>
+        <button class="chip" data-ticker="TMPV.NS" type="button">Tata Motors (TMPV.NS)</button>
+        <button class="chip" data-ticker="KPITTECH.NS" type="button">KPIT Tech (KPITTECH.NS)</button>
+        <button class="chip" data-ticker="RELIANCE.NS" type="button">Reliance (RELIANCE.NS)</button>
+        <button class="chip" data-ticker="HDFCBANK.NS" type="button">HDFC Bank (HDFCBANK.NS)</button>
+        <button class="chip" data-ticker="NVDA" type="button">NVIDIA (NVDA)</button>
+        <button class="chip" data-ticker="AAPL" type="button">Apple (AAPL)</button>
+      </div>
+    </section>
+
+    <div id="errorBanner" class="error-banner" role="alert"></div>
+
+    <!-- Loading Overlay -->
+    <section id="loadingState" class="loading-state glass-card">
+      <div class="cube-loader"></div>
+      <div class="loading-title" id="loadingTitle">Building Institutional Valuation Model...</div>
+      <div class="loading-sub">Fetching 5-year statements, sector peers, CAPM WACC, 3-statement projections, and 8-point cash audit.</div>
+    </section>
+
+    <!-- Initial Welcome State -->
+    <section id="welcomeState" class="welcome-state glass-card tilt-card reveal-3d in-view">
+      <div class="welcome-eyebrow">Automated Equity Research Terminal</div>
+      <h1 class="welcome-title">Zero Manual Excel Formula Linking. Ready in Seconds.</h1>
+      <p class="welcome-desc">
+        Pick any listed company above to view a clean executive valuation snapshot, then download a complete
+        <strong>11-Tab Live-Formula Excel Model (.xlsx)</strong> and a <strong>4-Page Boardroom PDF Research Report (.pdf)</strong>.
+      </p>
+      <div class="welcome-pills">
+        <span class="wpill">11 Live-Formula Excel Tabs</span>
+        <span class="wpill">Base / Bull / Bear Switcher</span>
+        <span class="wpill">3-Statement Integration (Check = 0.00)</span>
+        <span class="wpill">FCFF &amp; FCFE DCF + Peer Comps</span>
+        <span class="wpill">5×5 Sensitivity Heatmaps</span>
+        <span class="wpill">8-Point Cash &amp; Credit Audit + Reverse DCF</span>
+      </div>
+    </section>
+
+    <!-- Scroll-Driven Interactive Journey (Visible on Welcome) -->
+    <section id="scrollJourney" class="scroll-journey">
+      <div class="journey-header reveal-3d">
+        <span class="journey-kicker">Scroll to Explore</span>
+        <h2 class="journey-title">Built for Students, Analysts &amp; Researchers</h2>
+        <p class="journey-sub">Every Excel tab now includes plain-English hover tooltips, a 30-second role playbook, and an A–Z financial glossary.</p>
+      </div>
+      <div class="journey-track-wrap">
+        <div class="journey-rail" aria-hidden="true">
+          <div class="journey-rail-fill" id="journeyRailFill"></div>
+        </div>
+        <div class="journey-steps">
+          <article class="journey-step glass-card tilt-card reveal-3d" data-step="1">
+            <div class="step-badge">01 • For Students</div>
+            <h3>Learn Financial Modeling Without Guesswork</h3>
+            <p>Every accounting row on Tab 3, WACC step on Tab 7, and DCF step on Tab 8 includes plain-English explanations and hover cell comments showing <em>why</em> the formula works.</p>
+          </article>
+          <article class="journey-step glass-card tilt-card reveal-3d" data-step="2">
+            <div class="step-badge">02 • For Equity Analysts</div>
+            <h3>1-Click Base / Bull / Bear &amp; Live Heatmaps</h3>
+            <p>Flip cell <code>C7</code> on Tab 1 to update all 11 sheets instantly. Edit any Blue cell on Tab 2 and watch the 5×5 sensitivity heatmaps and Football Field chart react live.</p>
+          </article>
+          <article class="journey-step glass-card tilt-card reveal-3d" data-step="3">
+            <div class="step-badge">03 • For Researchers</div>
+            <h3>8-Point Cash Audit &amp; Reverse DCF</h3>
+            <p>Verify Balance Sheet integrity (<code>Check = 0.00</code>), inspect Common-Size % of Sales, and uncover the exact revenue growth rate already priced into today's stock price.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- One-Screen High-Level Snapshot -->
+    <section id="dashboard" class="dashboard">
+      <!-- Verdict Banner -->
+      <div class="verdict-banner glass-card tilt-card reveal-3d">
+        <div class="company-head">
+          <h2 id="compName">—</h2>
+          <div class="company-meta" id="compMeta">—</div>
+        </div>
+
+        <div class="price-compare">
+          <div class="price-block">
+            <div class="price-lbl">Current Market Price</div>
+            <div class="price-num tnum" id="cmpVal">—</div>
+          </div>
+          <div class="price-block">
+            <div class="price-lbl">Blended Fair Value</div>
+            <div class="price-num target tnum" id="targetVal">—</div>
+          </div>
+          <div class="verdict-badge-wrap">
+            <span id="verdictBadge" class="verdict-badge">—</span>
+            <span id="upsideText" class="upside-text tnum">—</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- One-Click Download Buttons -->
+      <div class="download-bar reveal-3d">
+        <button id="downloadExcelBtn" class="btn-download btn-excel" type="button">
+          <span>Download Complete Valuation Excel (.xlsx)</span>
+        </button>
+        <button id="downloadPdfBtn" class="btn-download btn-pdf" type="button">
+          <span>Download Equity Research Report (.pdf)</span>
+        </button>
+      </div>
+
+      <!-- 4 Key Cards -->
+      <div class="kpi-grid">
+        <div class="kpi-card glass-card tilt-card reveal-3d">
+          <div class="kpi-title">DCF Fair Price</div>
+          <div class="kpi-value tnum" id="cardDcf">—</div>
+          <div class="kpi-sub" id="cardDcfSub">Gordon &amp; Exit Multiple Blend</div>
+        </div>
+        <div class="kpi-card glass-card tilt-card reveal-3d">
+          <div class="kpi-title">Peer Comparison Price</div>
+          <div class="kpi-value tnum" id="cardPeer">—</div>
+          <div class="kpi-sub" id="cardPeerSub">Sector Median P/E &amp; EV/EBITDA</div>
+        </div>
+        <div class="kpi-card glass-card tilt-card reveal-3d">
+          <div class="kpi-title">Discount Rate (WACC)</div>
+          <div class="kpi-value tnum" id="cardWacc">—</div>
+          <div class="kpi-sub" id="cardWaccSub">CAPM Cost of Equity &amp; Debt</div>
+        </div>
+        <div class="kpi-card glass-card tilt-card reveal-3d">
+          <div class="kpi-title">Overall Stock Health Score</div>
+          <div class="kpi-value tnum" id="cardHealth">—</div>
+          <div class="kpi-sub" id="cardHealthSub">8-Point Cash &amp; Credit Audit</div>
+        </div>
+      </div>
+
+      <!-- 3 Visual Charts -->
+      <div class="charts-grid">
+        <div class="chart-card glass-card tilt-card reveal-3d">
+          <div class="chart-head">
+            <div class="chart-title">5-Year Revenue &amp; Profit Trend</div>
+            <div class="chart-subtitle" id="trendUnit">—</div>
+          </div>
+          <div id="chartTrend" class="svg-wrap"></div>
+        </div>
+
+        <div class="chart-card glass-card tilt-card reveal-3d">
+          <div class="chart-head">
+            <div class="chart-title">Valuation Football Field</div>
+            <div class="chart-subtitle" id="ffUnit">Price Range vs Current CMP</div>
+          </div>
+          <div id="chartFootball" class="svg-wrap"></div>
+        </div>
+
+        <div class="chart-card full-span glass-card tilt-card reveal-3d">
+          <div class="chart-head">
+            <div class="chart-title">DuPont ROE Breakdown (3-Step &amp; 5-Step)</div>
+            <div class="chart-subtitle" id="dupontYear">Latest Fiscal Period</div>
+          </div>
+          <div id="dupontContainer"></div>
+        </div>
+      </div>
+
+      <div id="excelMapSection" class="excel-map-section glass-card reveal-3d">
+        <div class="excel-map-head">
+          <div>
+            <div class="chart-title">Inside Your 11-Tab Excel Model — Plain-English Guide</div>
+            <div class="chart-subtitle">Filter by your role to see which Excel tabs to open first</div>
+          </div>
+          <div class="role-filter" id="roleFilter">
+            <button class="role-btn active" data-role="all" type="button">All 11 Tabs</button>
+            <button class="role-btn" data-role="student" type="button">Students</button>
+            <button class="role-btn" data-role="analyst" type="button">Analysts</button>
+            <button class="role-btn" data-role="researcher" type="button">Researchers</button>
+          </div>
+        </div>
+        <div id="excelTabsGrid" class="excel-tabs-grid"></div>
+      </div>
+    </section>
+  </main>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
